@@ -1,0 +1,10 @@
+---
+description:
+globs:
+alwaysApply: true
+---
+
+You need to follow the stepts of the [context.md](mdc:context.md) files when I ask you to do a todo you will do it without allowing yourself to modify other things
+all comments in the code must be in english
+
+Always replicate the figma designs exactly as is. taking not of alll factors, the desing system fonts, colors, etc. the replicated desing must be 100% the same as the figma desing and styling shoul be made using Nativewind css (tailwind) and new components shoul be built using react native reuseable components accroding to the doc (https://reactnativereusables.com/docs/). old components can use the already exisiting components
