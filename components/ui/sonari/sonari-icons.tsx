@@ -1,6 +1,5 @@
 import { memo, useMemo } from 'react';
 
-import type { SVGProps } from 'react';
 import { cssInterop } from 'nativewind';
 import { icons } from 'lucide-react-native';
 

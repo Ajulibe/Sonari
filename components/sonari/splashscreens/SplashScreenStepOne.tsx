@@ -5,18 +5,17 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { Circle } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SonariAnimatedImageGrid } from '@/components/ui/sonari/sonari-animated-image-grid';
 import { SonariAnimationTrigger } from '@/components/ui/sonari/sonari-animation-trigger';
+import { SonariHeroGradient } from '@/components/ui/sonari/sonari-hero-gradient';
 import SonariIcon from '@/components/ui/sonari/sonari-icons';
 import { SonariSplashButton } from '@/components/ui/sonari/sonari-splash-button';
 import { wp } from '@/utils/responsive';
 
-// Content data for different screens
 const screenContent = [
   {
     title: 'Save time, everytime',
@@ -36,7 +35,6 @@ export default function SplashScreenOne() {
 
   // Animation values for text morphing
   const morphProgress = useSharedValue(1);
-  const wordAnimationProgress = useSharedValue(0);
 
   // Simple animation for blue "you" text
   const blueYouProgress = useSharedValue(0);
@@ -52,6 +50,20 @@ export default function SplashScreenOne() {
     }, 50);
   };
 
+  const animateText = useCallback(() => {
+    blueYouProgress.value = 0;
+    greenYouProgress.value = 0;
+    blueYouProgress.value = withTiming(1, {
+      duration: 600,
+      easing: Easing.out(Easing.cubic),
+    });
+
+    greenYouProgress.value = withTiming(1, {
+      duration: 600,
+      easing: Easing.out(Easing.cubic),
+    });
+  }, [blueYouProgress, greenYouProgress]);
+
   // Cycle through content every 3 seconds
   useEffect(() => {
     const updateScreenIndex = () => {
@@ -59,7 +71,6 @@ export default function SplashScreenOne() {
     };
 
     const interval = setInterval(() => {
-      // animateText();
       // Start main text fade out
       morphProgress.value = withTiming(
         0,
@@ -86,25 +97,12 @@ export default function SplashScreenOne() {
     }, 6000);
 
     return () => clearInterval(interval);
-  }, [morphProgress]);
+  }, [morphProgress, animateText, blueYouProgress, greenYouProgress]);
 
   // Animated styles for text morphing
   const textAnimatedStyle = useAnimatedStyle(() => {
     return {
       opacity: morphProgress.value,
-    };
-  });
-
-  // Animated styles for word containers (calendar effect)
-  const wordContainerAnimatedStyle = useAnimatedStyle(() => {
-    return {
-      transform: [{ translateY: wordAnimationProgress.value * 30 }],
-    };
-  });
-
-  const nextWordContainerAnimatedStyle = useAnimatedStyle(() => {
-    return {
-      transform: [{ translateY: wordAnimationProgress.value * 30 }],
     };
   });
 
@@ -125,165 +123,140 @@ export default function SplashScreenOne() {
 
   const currentContent = screenContent[currentScreenIndex];
 
-  const animateText = () => {
-    // Reset animation first
-    blueYouProgress.value = 0;
-    greenYouProgress.value = 0;
-    // Then animate
-    blueYouProgress.value = withTiming(1, {
-      duration: 600,
-      easing: Easing.out(Easing.cubic),
-    });
-
-    greenYouProgress.value = withTiming(1, {
-      duration: 600,
-      easing: Easing.out(Easing.cubic),
-    });
-  };
-
   return (
-    <SafeAreaView className="flex-1 bg-background">
-      <SonariAnimationTrigger onTrigger={handleAnimationTrigger} />
-      <View className="w-full flex-1 flex-col items-center justify-between p-2">
-        <View className="h-auto w-full flex-col items-center justify-start gap-3">
-          <SonariAnimatedImageGrid shouldAnimate={shouldAnimate} />
+    <SonariHeroGradient style={{ flex: 1 }}>
+      <SafeAreaView className="flex-1">
+        <SonariAnimationTrigger onTrigger={handleAnimationTrigger} />
+        <View className="w-full flex-1 flex-col items-center justify-between p-2">
+          <View className="h-auto w-full flex-col items-center justify-start gap-3">
+            <SonariAnimatedImageGrid shouldAnimate={shouldAnimate} />
 
-          <View className="mt-3 flex-row items-center justify-start gap-1">
-            {screenContent.map((_, index) => (
-              <>
+            <View className="mt-3 flex-row items-center justify-start gap-1">
+              {screenContent.map((_, index) => (
                 <SonariIcon
                   key={index}
                   name="Circle"
                   size={index === currentScreenIndex ? 10 : 8}
-                  className={`border-none ${index === currentScreenIndex ? 'text-primary' : 'text-grey-400'}`}
-                  fill="bg-red-900"
+                  className={`border-none ${index === currentScreenIndex ? 'fill-primary stroke-primary' : 'fill-grey-400 stroke-grey-400'}`}
                 />
-              </>
-              // <Circle
-              //   key={index}
-
-              //   fill="currentColor"
-              // />
-            ))}
+              ))}
+            </View>
           </View>
-        </View>
 
-        <View className="w-full flex-col items-center justify-start gap-8">
-          <View className="flex-col items-center justify-start gap-1 text-center">
-            <View
-              className="flex flex-col items-center overflow-hidden"
-              style={{
-                width: wp(68),
-                height: wp(24, 64, 128), // Fixed height for both screens
-              }}>
-              {currentScreenIndex === 0 ? (
-                // First screen: "Save time, everytime"
-                <View className="flex h-full flex-col items-center justify-center">
-                  <Text
-                    className="font-inter-semibold font-semibold leading-[48px] tracking-[-1.92px] text-foreground"
-                    style={{ fontSize: wp(12, 32, 64) }}>
-                    Save time,
-                  </Text>
-                  <View
-                    className="relative overflow-hidden"
-                    style={{
-                      height: wp(12, 32, 64),
-                      width: 200,
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}>
-                    <Animated.View
-                      style={[
-                        greenYouAnimatedStyle,
-                        {
-                          position: 'absolute',
-                          top: -wp(12, 32, 64),
-                          width: '100%',
-                          height: '100%',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        },
-                      ]}>
-                      <Text
-                        className="text-brand-cream font-inter-semibold font-semibold leading-[48px] tracking-[-1.92px]"
-                        style={{ fontSize: wp(12, 32, 64) }}>
-                        everytime
-                      </Text>
-                    </Animated.View>
-                    <Animated.View style={blueYouAnimatedStyle}>
-                      <Text
-                        className="font-inter-semibold font-semibold leading-[48px] tracking-[-1.92px] text-primary"
-                        style={{ fontSize: wp(12, 32, 64), opacity: 0 }}>
-                        everytime
-                      </Text>
-                    </Animated.View>
-                  </View>
-                </View>
-              ) : (
-                // Second screen: "Everywhere you go."
-                <View className="flex h-full flex-col items-center justify-center">
-                  <Text
-                    className="font-inter-semibold font-semibold leading-[48px] tracking-[-1.92px] text-foreground"
-                    style={{ fontSize: wp(12, 32, 64) }}>
-                    Everywhere
-                  </Text>
-                  <View className="flex flex-row items-center">
+          <View className="w-full flex-col items-center justify-start gap-8">
+            <View className="flex-col items-center justify-start gap-1 text-center">
+              <View
+                className="flex flex-col items-center overflow-hidden"
+                style={{
+                  width: wp(68),
+                  height: wp(24, 64, 128),
+                }}>
+                {currentScreenIndex === 0 ? (
+                  <View className="flex h-full flex-col items-center justify-center">
+                    <Text
+                      className="font-inter-semibold font-semibold leading-[48px] tracking-[-1.92px] text-foreground"
+                      style={{ fontSize: wp(12, 32, 64) }}>
+                      Save time,
+                    </Text>
                     <View
-                      className="relative flex flex-col"
+                      className="relative overflow-hidden"
                       style={{
                         height: wp(12, 32, 64),
+                        width: 200,
+                        alignItems: 'center',
+                        justifyContent: 'center',
                       }}>
-                      <Animated.View style={greenYouAnimatedStyle}>
-                        <Text
-                          className="text-brand-green font-inter-semibold font-semibold leading-[48px] tracking-[-1.92px]"
-                          style={{
-                            fontSize: wp(12, 32, 64),
+                      <Animated.View
+                        style={[
+                          greenYouAnimatedStyle,
+                          {
                             position: 'absolute',
                             top: -wp(12, 32, 64),
-                          }}>
-                          you
+                            width: '100%',
+                            height: '100%',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          },
+                        ]}>
+                        <Text
+                          className="text-brand-cream font-inter-semibold font-semibold leading-[48px] tracking-[-1.92px]"
+                          style={{ fontSize: wp(12, 32, 64) }}>
+                          everytime
                         </Text>
                       </Animated.View>
                       <Animated.View style={blueYouAnimatedStyle}>
                         <Text
                           className="font-inter-semibold font-semibold leading-[48px] tracking-[-1.92px] text-primary"
                           style={{ fontSize: wp(12, 32, 64), opacity: 0 }}>
-                          you
+                          everytime
                         </Text>
                       </Animated.View>
                     </View>
+                  </View>
+                ) : (
+                  <View className="flex h-full flex-col items-center justify-center">
                     <Text
                       className="font-inter-semibold font-semibold leading-[48px] tracking-[-1.92px] text-foreground"
                       style={{ fontSize: wp(12, 32, 64) }}>
-                      {' '}
-                      go.
+                      Everywhere
                     </Text>
+                    <View className="flex flex-row items-center">
+                      <View
+                        className="relative flex flex-col"
+                        style={{
+                          height: wp(12, 32, 64),
+                        }}>
+                        <Animated.View style={greenYouAnimatedStyle}>
+                          <Text
+                            className="text-brand-green font-inter-semibold font-semibold leading-[48px] tracking-[-1.92px]"
+                            style={{
+                              fontSize: wp(12, 32, 64),
+                              position: 'absolute',
+                              top: -wp(12, 32, 64),
+                            }}>
+                            you
+                          </Text>
+                        </Animated.View>
+                        <Animated.View style={blueYouAnimatedStyle}>
+                          <Text
+                            className="font-inter-semibold font-semibold leading-[48px] tracking-[-1.92px] text-primary"
+                            style={{ fontSize: wp(12, 32, 64), opacity: 0 }}>
+                            you
+                          </Text>
+                        </Animated.View>
+                      </View>
+                      <Text
+                        className="font-inter-semibold font-semibold leading-[48px] tracking-[-1.92px] text-foreground"
+                        style={{ fontSize: wp(12, 32, 64) }}>
+                        {' '}
+                        go.
+                      </Text>
+                    </View>
                   </View>
-                </View>
-              )}
+                )}
+              </View>
+
+              <Animated.View style={textAnimatedStyle}>
+                <Text
+                  className="text-center font-inter-medium font-medium leading-normal tracking-[-0.64px] text-muted-foreground"
+                  style={{
+                    fontSize: wp(4, 14, 20),
+                    width: wp(68),
+                  }}>
+                  {currentContent.subtitle}
+                </Text>
+              </Animated.View>
             </View>
 
-            <Animated.View style={textAnimatedStyle}>
-              <Text
-                className="text-center font-inter-medium font-medium leading-normal tracking-[-0.64px] text-muted-foreground"
-                style={{
-                  fontSize: wp(4, 14, 20),
-                  width: wp(68),
-                }}>
-                {currentContent.subtitle}
-              </Text>
-            </Animated.View>
-          </View>
-
-          <View className="w-full flex-col items-center justify-end rounded-[40px] px-6 pt-4">
-            <SonariSplashButton>
-              <SonariIcon name="ArrowRight" className="size-5.5 text-white" />
-            </SonariSplashButton>
+            <View className="w-full flex-col items-center justify-end rounded-[40px] px-6">
+              <SonariSplashButton>
+                <SonariIcon name="ArrowRight" className="size-5.5 !stroke-white" />
+              </SonariSplashButton>
+            </View>
           </View>
         </View>
-      </View>
-    </SafeAreaView>
+      </SafeAreaView>
+    </SonariHeroGradient>
   );
 }

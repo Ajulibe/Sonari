@@ -17,10 +17,18 @@ function SonariSplashButton({
 }: SonariSplashButtonProps) {
   return (
     <View
-      className={cn('flex-col items-center justify-center rounded-[100px] bg-primary/10 p-1')}
+      className={cn('flex-col items-center justify-center rounded-[100px] bg-primary/20 p-1')}
       style={{
         width: wp(40, 158, 200),
         height: wp(17, 68, 85),
+        shadowColor: '#000',
+        shadowOffset: {
+          width: 0,
+          height: 4,
+        },
+        shadowOpacity: 0.15,
+        shadowRadius: 8,
+        elevation: 8,
       }}>
       <SonariButton
         variant={variant === 'outline' ? 'brandOutline' : 'splash'}
